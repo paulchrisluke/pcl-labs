@@ -4,8 +4,6 @@
 </template>
 
 <script setup>
-import { useAsyncData } from 'nuxt/app'
-
 useHead({
   title: 'Blog - PCL Labs',
   meta: [
@@ -17,22 +15,7 @@ useHead({
   ]
 })
 
-// Fetch blog content using queryContent composable
-const { data: blogData } = await useAsyncData('blog-all', async () => {
-  try {
-    console.log('Starting blog content query...');
-    
-    // Get blog content using queryContent (Nuxt 3 syntax)
-    const blogContent = await queryContent('blog').sort({ date: -1 }).find();
-    console.log('Blog content length:', blogContent?.length);
-    console.log('Blog content:', blogContent);
-    
-    return blogContent;
-  } catch (error) {
-    console.error('Blog content query error:', error);
-    return [];
-  }
-});
-
-console.log('Final blog data:', blogData.value);
+const { data: blogData } = await useAsyncData('blog-all', () =>
+  queryCollection('blog').order('date', 'DESC').all()
+)
 </script>

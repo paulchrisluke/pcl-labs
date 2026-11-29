@@ -33,7 +33,7 @@
         </div>
 
       <!-- Content (Optional) -->
-      <ContentDoc class="dark:prose-invert prose mx-auto mt-8" />
+      <ContentRenderer v-if="blog" :value="blog" class="dark:prose-invert prose mx-auto mt-8" />
     </article>
     <div class="mt-16 border-t border-white/10 pt-8 sm:mt-20 lg:mt-24"></div>
     <CtaFull />
@@ -41,28 +41,31 @@
 </template>
 
 <script setup>
-import { useRoute, useAsyncData } from 'nuxt/app'
-
 const route = useRoute()
-const { path } = route
+const path = route.path
 
-// Fetch the markdown content based on the slug using queryContent
-const { data: blog } = await useAsyncData(`blog-${path}`, async () => {
-  try {
-    const result = await queryContent(path).findOne()
-    console.log('Blog data:', result)
-    return result
-  } catch (error) {
-    console.error('Error fetching blog:', error)
-    return null
-  }
-})
+const { data: blog, error } = await useAsyncData(`blog-${path}`, () =>
+  queryCollection('blog').path(path).first()
+)
+// A failed lookup is a server error, not a missing page.
+if (error.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not load content', cause: error.value, fatal: true })
+}
+if (!blog.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Post not found', fatal: true })
+}
 
 useHead({
-  title: blog.value ? `${blog.value.title} - PCL Labs Blog` : 'Blog - PCL Labs',
+  title: blog.value?.title || 'Blog',
   meta: [
     { name: 'description', content: blog.value?.description || 'Blog post from PCL Labs' },
     { name: 'keywords', content: blog.value?.keywords || '' }
   ]
+})
+
+// Social previews use the document's own title and image, as before the upgrade.
+useSeoMeta({
+  ogTitle: blog.value?.title,
+  ogImage: blog.value?.image,
 })
 </script>

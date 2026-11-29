@@ -5,7 +5,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
   }
 
   // Skip middleware on server
-  if (process.server) {
+  if (import.meta.server) {
     return;
   }
 
