@@ -3,6 +3,14 @@ import svgLoader from 'vite-svg-loader'
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
 
+  app: {
+    head: {
+      link: [
+        { rel: 'alternate', type: 'application/rss+xml', title: 'Paul Chris Luke', href: '/blog/rss.xml' },
+      ],
+    },
+  },
+
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
   modules: [
@@ -49,6 +57,16 @@ export default defineNuxtConfig({
     description: 'Top Rated Plus on Upwork. With over 15 years experience, PCL-Labs provides best-in-class digital and print development, design, and marketing assets to grow your business end-to-end.',
     defaultLocale: 'en',
   },
+  // PCL-Labs is the agency; Paul Chris Luke owns it and writes the posts.
+  schemaOrg: {
+    identity: {
+      type: 'Organization',
+      name: 'PCL-Labs',
+      url: 'https://www.paulchrisluke.com',
+      logo: 'https://www.paulchrisluke.com/pcl-labs-logo.svg',
+      founder: { '@type': 'Person', name: 'Paul Chris Luke', url: 'https://www.paulchrisluke.com/about' },
+    },
+  },
   seo: {
     redirectToCanonicalSiteUrl: true
   },
@@ -56,7 +74,7 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       routes: [
-        // Add proposal slugs here as needed
+        '/blog/rss.xml',
       ]
     }
   }
