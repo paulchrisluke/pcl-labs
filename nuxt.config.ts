@@ -11,6 +11,13 @@ export default defineNuxtConfig({
     },
   },
 
+  runtimeConfig: {
+    public: {
+      // Draft posts render on Vercel preview deployments (and in `nuxt dev`), never in production.
+      showDrafts: process.env.VERCEL_ENV === 'preview',
+    },
+  },
+
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
   modules: [

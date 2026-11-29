@@ -21,7 +21,13 @@ of what a canonical long post looks like. Rewrite freely. Facts to check are mar
 No cover image yet: add `image` and `imageAlt` to the front matter when there is one.
 In the video-first plan this story becomes a long YouTube video; when it is up, fill in
 `video:` above (the embed, chapters, VideoObject data and video sitemap entry appear on
-their own) and add a "## Transcript" section at the end.
+their own) and put the full transcript at the end, inside a transcript block:
+
+::transcript
+The transcript text, as plain paragraphs.
+::
+
+It renders collapsed behind "Read the transcript"; the text stays in the page for search.
 -->
 
 I hadn't been back to WILD in five years. That's a long time to stay away from a place that, for a while, was basically my office, my cafeteria and my therapist's couch in Siem Reap.

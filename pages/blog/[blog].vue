@@ -2,7 +2,7 @@
   <div class="bg-gray-900 px-6 pt-32 lg:px-8">
     <article v-if="blog" class="mx-auto max-w-7xl">
       <p v-if="blog.draft" class="mx-auto mb-6 max-w-2xl rounded-md bg-amber-400/10 px-4 py-2 text-center text-sm text-amber-300 ring-1 ring-amber-400/30">
-        Draft: only visible in local dev. Not in the sitemap or RSS feed.
+        Draft: visible only in local dev and Vercel previews. Not in production, the sitemap or the RSS feed.
       </p>
 
       <!-- Tags -->
@@ -94,8 +94,9 @@ if (error.value) {
   throw createError({ statusCode: 500, statusMessage: 'Could not load post', cause: error.value, fatal: true })
 }
 
-// Drafts render only in local dev; in a production build they are a 404.
-if (!blog.value || (blog.value.draft && !import.meta.dev)) {
+// Drafts render in `nuxt dev` and on Vercel preview deployments; in production they are a 404.
+const showDrafts = import.meta.dev || useRuntimeConfig().public.showDrafts
+if (!blog.value || (blog.value.draft && !showDrafts)) {
   throw createError({ statusCode: 404, statusMessage: 'Post not found', fatal: true })
 }
 

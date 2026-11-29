@@ -14,8 +14,12 @@
       </div>
       <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-0 lg:gap-x-8">
         <nuxt-link :to="post.path" v-for="post in blogData" :key="post.id" class="group relative">
-          <div class="mt-6 aspect-w-1 aspect-h-1 rounded-md overflow-hidden bg-gray-200 group-hover:scale-105 transform transition duration-1000 group-hover:shadow-md group-hover:rotate-2 group-hover:ease-out">
-            <img :src="post.imageThumbnail || post.image" :alt="post.imageAlt" class="object-cover object-center h-full w-full" />
+          <div class="mt-6 aspect-square rounded-md overflow-hidden bg-gray-200 group-hover:scale-105 transform transition duration-1000 group-hover:shadow-md group-hover:rotate-2 group-hover:ease-out">
+            <img v-if="cardImage(post) && !failed[post.id]" :src="cardImage(post)" :alt="post.imageAlt || post.title" :data-card-image="post.id" class="object-cover object-center h-full w-full" @error="failed[post.id] = true" />
+            <!-- No cover (or it failed to load): a placeholder in the site's colours, so the card lines up with the others -->
+            <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-900">
+              <img src="/pcl-labs-logo.svg" alt="" class="h-12 w-12 opacity-80" />
+            </div>
           </div>
           <h3 class="mt-4 text-sm text-gray-700">
               <span class="absolute inset-0" />
@@ -49,6 +53,21 @@ const props = defineProps({
     default: 100
   }
 });
+
+// Images that failed to load, by post id.
+const failed = reactive({})
+
+// An image can fail before the page hydrates, when @error isn't listening yet.
+onMounted(() => {
+  document.querySelectorAll('img[data-card-image]').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) failed[img.dataset.cardImage] = true
+  })
+})
+
+// Card image: the thumbnail, else the cover, else the post's YouTube thumbnail.
+function cardImage(post) {
+  return post.imageThumbnail || post.image || (post.video?.youtubeId && `https://i.ytimg.com/vi/${post.video.youtubeId}/hqdefault.jpg`) || ''
+}
 
 const showSeeAllLink = props.limit <= 10; //will only show see all if you limit the prop to 10 or less
 </script>

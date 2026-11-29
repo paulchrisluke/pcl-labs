@@ -5,9 +5,9 @@ Prepared 2026-11-29. Paul's decisions from the same day are in section 5.
 **Short version**
 
 - The live site is this repo's `main` branch, hosted on **Vercel** behind Cloudflare. Every push to `main` deploys to production.
-- The old setup (Nuxt 3.18, Nuxt Content 2) **would not start locally**: its dev server watched every file in `node_modules` (about 47,000 file handles) and crashed. Upgrading to current versions fixed it. **The upgrade (Nuxt 4.7, Nuxt Content 3.17, Nuxt SEO 6.1, plus the www fix) is its own PR: [paulchrisluke/pcl-labs#52](https://github.com/paulchrisluke/pcl-labs/pull/52).** The `blog-hub` branch is built on top of it.
+- The old setup (Nuxt 3.18, Nuxt Content 2) **would not start locally**: its dev server watched every file in `node_modules` (about 47,000 file handles) and crashed. Upgrading to current versions fixed it. **The upgrade (Nuxt 4.7, Nuxt Content 3.17, Nuxt SEO 6.1, plus the www fix) was its own PR, [paulchrisluke/pcl-labs#52](https://github.com/paulchrisluke/pcl-labs/pull/52), merged and live since 2026-11-29.** The `blog-hub` branch is built on top of it.
 - **Strategy (your update, 2026-11-29): video-first.** Each story's hub is a long-form YouTube video plus its canonical blog post here. The post embeds the video and carries the written version, so the site owns the search result and YouTube owns the watch. Daily short posts on X, Instagram stories, vertical clips, Medium and LinkedIn are spokes that point back.
-- This branch also adds a first version of that hub: a typed front matter schema with an optional `video` (YouTube id, chapters) and `spokes`, a click-to-load YouTube embed with clickable chapters, `BlogPosting` + `VideoObject` structured data, video tags in the sitemap, the video thumbnail as the social image when there is no cover, an RSS feed, draft support, and **one draft sample post**, the We Are Mini Golf story (written first; its video slot is ready but empty). Drafts only show in local dev. In a production build they return 404 and are left out of the blog list, the sitemap and RSS.
+- This branch also adds a first version of that hub: a typed front matter schema with an optional `video` (YouTube id, chapters) and `spokes`, a click-to-load YouTube embed with clickable chapters, `BlogPosting` + `VideoObject` structured data, video tags in the sitemap, the video thumbnail as the social image when there is no cover, an RSS feed, draft support, and **one draft sample post**, the We Are Mini Golf story (written first; its video slot is ready but empty). Drafts show in local dev and on Vercel preview deployments. In production they return 404 and are left out of the blog list, the sitemap and RSS.
 - The biggest SEO problem today is not the blog. Every canonical tag, `og:url` and sitemap entry points at `https://paulchrisluke.com/...`, but Vercel redirects that address to `https://www.paulchrisluke.com/...`. Search engines are told the real page is one that redirects. **Fixed on this branch**: `site.url` is now `https://www.paulchrisluke.com`, which is Vercel's default and the address it already serves.
 
 ---
@@ -102,7 +102,7 @@ npx yarn@1.22.22 dev
 
 Then open http://localhost:3000. The sample post is at http://localhost:3000/blog/we-are-mini-golf.
 
-To check a production build (drafts should 404):
+To check a production build (drafts should 404; they only show in dev and on Vercel previews):
 
 ```bash
 npx yarn@1.22.22 build && PORT=3001 node .output/server/index.mjs
@@ -146,11 +146,13 @@ What I checked: `nuxt build` succeeds; the built server returns 200 for all 27 U
 ### Blog hub scaffold
 
 - **Schema** (`content.config.ts`, `blog` collection): `title`, `description`, `date`, `updated`, `draft`, `author`, `image`, `imageAlt`, `imageThumbnail`, `tags`, `keywords`, optional `canonical`, optional `video` (`youtubeId`, `uploadDate`, `duration`, `chapters`, optional title, description and thumbnail overrides), `spokes[]`. Content 3 checks every post against it, so a typo in the front matter fails loudly instead of silently.
-- **Post page** (`pages/blog/[blog].vue`): author and date line; the video when there is one (otherwise the cover image) with a "Watch on YouTube" link and a chapter list; the body; an "Also on" row linking each spoke. Head: `og:type=article` with published and modified times and tags, a self canonical (or the `canonical` override), `noindex` on drafts.
+- **Post page** (`pages/blog/[blog].vue`): author and date line; the video when there is one (otherwise the cover image) with a "Watch on YouTube" link and a chapter list; the body, ending with the full transcript collapsed behind "Read the transcript"; an "Also on" row linking each spoke. Head: `og:type=article` with published and modified times and tags, a self canonical (or the `canonical` override), `noindex` on drafts.
 - **Video embed** (`components/YouTubeEmbed.vue`): responsive 16:9, shows the thumbnail and a play button, and loads nothing from YouTube until the reader presses play (then `youtube-nocookie.com`). Clicking a chapter starts the embedded player at that time.
 - **Structured data**: `BlogPosting` + `Person` on every post; `VideoObject` (name, description, thumbnail, upload date, duration, embed URL) added when the post has a video.
 - **Social image**: the cover `image`, else the YouTube thumbnail (`maxresdefault.jpg`).
-- **Drafts**: `draft: true` shows in `nuxt dev` with a yellow "Draft" banner. In production it is a 404, and it's left out of `/blog`, the sitemap and RSS (checked against a production build).
+- **Transcript** (`components/content/Transcript.vue`): wrap the transcript in a `::transcript` block at the end of the post. It renders as a `<details>` element, collapsed behind "Read the transcript", with the text in the HTML, so search engines and screen readers get all of it. Chapters stay visible above.
+- **Drafts**: `draft: true` shows with a yellow "Draft" banner in `nuxt dev` and on **Vercel preview deployments** (Vercel sets `VERCEL_ENV=preview` at build time, which turns on `runtimeConfig.public.showDrafts`). In production it is a 404, and it's left out of `/blog`, the sitemap and RSS (checked against a production build).
+- **Blog cards** (`components/BlogList.vue`): every card is square. A post with no cover uses its YouTube thumbnail, and failing that a placeholder in the site's dark and indigo colours with the PCL-Labs mark. The placeholder also covers images that fail to load: the three 2024 agency posts' Cloudinary images all return 404 (on the live site too), so they show the placeholder until new images are added.
 - **RSS**: `/blog/rss.xml` (prerendered, linked from every page's `<head>`).
 - **Sitemap**: blog and portfolio collections feed it, drafts are filtered out, and video posts get a `<video:video>` entry (title, thumbnail, description, player URL, duration, date).
 
@@ -190,7 +192,7 @@ A post has to work in three shapes:
 1. **Story.** It lands in the voice D1 `stories` table (from a stream, a conversation, a day). Story 197 is the example.
 2. **Script.** A loose outline in your long-form voice, built the way you tell stories: what you believed, what happened, the turn, where you landed. Bullet beats, not a teleprompter script; you talk best unscripted.
 3. **Long video.** You record and post it to YouTube (with chapters in the description).
-4. **Blog post.** The transcript is pulled (Whisper, the same way `collect/youtube.mjs` already does), turned into a written article in your voice, and committed as a `draft: true` post with `video:` filled in, the chapters, and a `## Transcript` section. You edit it, remove `draft`, merge; Vercel deploys.
+4. **Blog post.** The transcript is pulled (Whisper, the same way `collect/youtube.mjs` already does), turned into a written article in your voice, and committed as a `draft: true` post with `video:` filled in, the chapters, and the transcript in a `::transcript` block. You read it on the PR's Vercel preview (drafts show there), edit it, remove `draft`, merge; Vercel deploys.
 5. **Clips and daily spokes.** Short clips are cut from the long video; X posts, Instagram stories, the LinkedIn post and the Medium import are written from the published post, each in that platform's voice. You post them yourself and add their URLs to `spokes:`.
 
 Nothing is published without you: the draft flag, the PR and the merge are yours, and so is every spoke.
@@ -199,7 +201,7 @@ Nothing is published without you: the draft flag, the PR and the merge are yours
 
 - **Story material**: the `stories` table (id, title, body, links), and your records and drafts.
 - **How you sound out loud**: `sources` rows with source `youtube` (2 videos so far, 2021 and 2024) and `twitch` (3 streams, 2024 to 2026-11-20). `voice.md` already calls these the truest sample of you and the model for video scripts.
-- **Transcripts for new videos**: `collect/youtube.mjs` reads every video and stream on `@paulchrisluke` with `yt-dlp`, transcribes it with Whisper, and stores the text and thumbnail. The same transcript becomes the post's `## Transcript` and the raw material for the article. (YouTube sometimes refuses downloads from your machine; the script's `--files` mode uses your own video files from a Google Takeout instead.)
+- **Transcripts for new videos**: `collect/youtube.mjs` reads every video and stream on `@paulchrisluke` with `yt-dlp`, transcribes it with Whisper, and stores the text and thumbnail. The same transcript becomes the post's `::transcript` block and the raw material for the article. (YouTube sometimes refuses downloads from your machine; the script's `--files` mode uses your own video files from a Google Takeout instead.)
 - **Platform voices** for the spokes: `voice.md` separates X, long form, talking to camera, LinkedIn and Instagram.
 
 The voice repo stays private: only finished, approved text and the public video id reach this repo.
@@ -285,7 +287,7 @@ On this branch every post emits a `BlogPosting` with headline, description, imag
 
 ### From a voice-profile draft to a post
 
-See "The workflow, in order" above. A post written before its video follows the same steps without step 3: the draft goes into `content/blog/<slug>.md` with `draft: true`, you rewrite it in `yarn dev`, and you merge when it's right. Vercel's preview URLs are production builds, so drafts are hidden there too; preview them locally or temporarily flip `draft`.
+See "The workflow, in order" above. A post written before its video follows the same steps without step 3: the draft goes into `content/blog/<slug>.md` with `draft: true`, you rewrite it in `yarn dev`, and you merge when it's right. Drafts also show on the PR's Vercel preview URL, so you can read them on your phone.
 
 One thing to fix in the voice repo: `collect/website.mjs` reads every `content/blog/*.md` as your writing. It should skip `draft: true` posts, or the profile will start learning from AI drafts of itself.
 
@@ -331,9 +333,15 @@ One thing to fix in the voice repo: `collect/website.mjs` reads every `content/b
 | 7 | The sample post | Not read yet | Still waiting on your read. |
 | 8 | Merge the upgrade separately? | Yes, merge | The Nuxt 4 upgrade goes in its own PR, gets checked on a Vercel preview, then merges to `main`. The blog hub follows in a second PR. |
 
+Decided later the same day:
+
+| # | Question | Decision | What it means |
+|---|---|---|---|
+| 9 | Transcript on the page | Full transcript, collapsed by default | `::transcript` block → `<details>` "Read the transcript"; text stays in the HTML. Chapters stay visible. Built. |
+| 10 | Existing videos | Start fresh | No posts for the old channel videos. |
+
 Still open:
 
 1. **The sample post**: is this the shape you want (length, sections, "Also on" row)? Who was on the team, and what is Danny's part in your words?
 2. **Video cadence and length.** One long video a week? 8 minutes or 20? Who cuts the clips: you, an editor, or a tool?
-3. **Existing videos.** The voice D1 has 2 videos from the channel (2021 agency hero video, 2024 "How long can Julia last in this kimono"). Any older ones worth a post, or start fresh?
-4. **Transcript on the page**: the full transcript under the article, or chapters only? Full is better for search and accessibility, but long.
+3. **The three 2024 agency posts' images** are gone from Cloudinary (404). New images, or leave the placeholder?

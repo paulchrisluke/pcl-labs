@@ -14,8 +14,8 @@ useSeoMeta({
   ogImage: '/PCL-about-header.webp',
 })
 
-// Drafts are visible only in `nuxt dev`, never in a production build.
-const showDrafts = import.meta.dev
+// Drafts show in `nuxt dev` and on Vercel preview deployments, never in production.
+const showDrafts = import.meta.dev || useRuntimeConfig().public.showDrafts
 
 const { data: blogData } = await useAsyncData('blog-all', () => {
   const query = queryCollection('blog').order('date', 'DESC')
