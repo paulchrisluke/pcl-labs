@@ -1,5 +1,7 @@
 # Moving paulchrisluke.com onto Blawby
 
+> **Superseded (2026-11-29):** the migration is now tracked in [paulchrisluke/pcl-labs#55](https://github.com/paulchrisluke/pcl-labs/issues/55), with Blawby issues [#2163](https://github.com/blawby/blawby/issues/2163) (agency vertical), [#2164](https://github.com/blawby/blawby/issues/2164) (article slug), [#2165](https://github.com/blawby/blawby/issues/2165) (redirects), [#2166](https://github.com/blawby/blawby/issues/2166) (transcript block), [#2167](https://github.com/blawby/blawby/issues/2167) (VideoObject) and [#2168](https://github.com/blawby/blawby/issues/2168) (YouTube). Decisions there override this document: Blawby's own blog URLs and article layout, a new `agency` vertical, Business plan comped, case studies as articles.
+
 Prepared 2026-11-29. Read against `blawby/blawby` `main` as of that day (not the retired `blawby-ai-chatbot`). This builds on `docs/blog-hub-plan.md`: the strategy and decisions there stay the same, and only where the site runs changes.
 
 ## Short version
