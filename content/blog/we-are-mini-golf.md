@@ -18,6 +18,9 @@ spokes: []
 <!--
 DRAFT FOR PAUL. Written by Claude from story 197 in the voice profile, as a sample
 of what a canonical long post looks like. Rewrite freely. Facts to check are marked TODO.
+Invented colour, not from your records: "my office, my cafeteria and my therapist's couch"
+and "after three beers". A guess to check: "The owner had a mini golf course".
+Suggested plan (not confirmed): this is video one, an 8 to 12 minute story video.
 No cover image yet: add `image` and `imageAlt` to the front matter when there is one.
 In the video-first plan this story becomes a long YouTube video; when it is up, fill in
 `video:` above (the embed, chapters, VideoObject data and video sitemap entry appear on
