@@ -44,9 +44,13 @@
 const route = useRoute()
 const path = route.path
 
-const { data: blog } = await useAsyncData(`blog-${path}`, () =>
+const { data: blog, error } = await useAsyncData(`blog-${path}`, () =>
   queryCollection('blog').path(path).first()
 )
+// A failed lookup is a server error, not a missing page.
+if (error.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not load content', cause: error.value, fatal: true })
+}
 if (!blog.value) {
   throw createError({ statusCode: 404, statusMessage: 'Post not found', fatal: true })
 }
