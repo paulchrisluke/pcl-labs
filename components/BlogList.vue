@@ -13,9 +13,9 @@
         </nuxt-link>
       </div>
       <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-0 lg:gap-x-8">
-        <nuxt-link :to="post._path" v-for="post in blogData" :key="post._id" class="group relative">
+        <nuxt-link :to="post.path" v-for="post in blogData" :key="post.id" class="group relative">
           <div class="mt-6 aspect-w-1 aspect-h-1 rounded-md overflow-hidden bg-gray-200 group-hover:scale-105 transform transition duration-1000 group-hover:shadow-md group-hover:rotate-2 group-hover:ease-out">
-            <img :src="post.imageThumbnail" :alt="post.imageAlt" class="object-cover object-center h-full w-full" />
+            <img :src="post.imageThumbnail || post.image" :alt="post.imageAlt" class="object-cover object-center h-full w-full" />
           </div>
           <h3 class="mt-4 text-sm text-gray-700">
               <span class="absolute inset-0" />

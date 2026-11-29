@@ -29,7 +29,7 @@
         </div>
 
       <!-- Content (Optional) -->
-      <ContentDoc class="dark:prose-invert prose mx-auto mt-8" />
+      <ContentRenderer v-if="portfolio" :value="portfolio" class="dark:prose-invert prose mx-auto mt-8" />
     </article>
     <div class="mt-16 border-t border-white/10 pt-8 sm:mt-20 lg:mt-24"></div>
     <CtaFull />
@@ -37,30 +37,27 @@
 </template>
 
 <script setup>
-import { useRoute, useAsyncData } from 'nuxt/app'
-
 const route = useRoute()
-const { path } = route
+const path = route.path
 
-// Fetch the markdown content based on the slug using queryContent
-const { data: portfolio } = await useAsyncData(`portfolio-${path}`, async () => {
-  try {
-    // Construct the proper content path by removing the leading slash
-    const contentPath = path.replace(/^\//, '')
-    const result = await queryContent(contentPath).findOne()
-    console.log('Portfolio data:', result)
-    return result
-  } catch (error) {
-    console.error('Error fetching portfolio:', error)
-    return null
-  }
-})
+const { data: portfolio } = await useAsyncData(`portfolio-${path}`, () =>
+  queryCollection('portfolio').path(path).first()
+)
+if (!portfolio.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
+}
 
 useHead({
-  title: portfolio.value ? `${portfolio.value.title} - PCL Labs` : 'Portfolio - PCL Labs',
+  title: portfolio.value?.title || 'Portfolio',
   meta: [
     { name: 'description', content: portfolio.value?.description || 'Portfolio item from PCL Labs' },
     { name: 'keywords', content: portfolio.value?.keywords || '' }
   ]
+})
+
+// Social previews use the document's own title and image, as before the upgrade.
+useSeoMeta({
+  ogTitle: portfolio.value?.title,
+  ogImage: portfolio.value?.image,
 })
 </script>

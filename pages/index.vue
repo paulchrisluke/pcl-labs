@@ -12,20 +12,9 @@
   </div>
 </template>
 <script setup>
-import { useAsyncData } from 'nuxt/app'
-
-// Fetch portfolio data for the home page
-const { data: portfolioData } = await useAsyncData('home-portfolio', async () => {
-  try {
-    console.log('Fetching portfolio data for home page...');
-    const result = await queryContent('portfolio').limit(4).find();
-    console.log('Home page portfolio data:', result);
-    return result;
-  } catch (error) {
-    console.error('Error fetching portfolio data for home:', error);
-    return [];
-  }
-});
+const { data: portfolioData } = await useAsyncData('home-portfolio', () =>
+  queryCollection('portfolio').limit(4).all()
+)
 
 useHead({
   title: 'Increase Your Conversions with Web PCL-Labs',

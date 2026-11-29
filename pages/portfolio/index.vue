@@ -5,8 +5,6 @@
 </template>
 
 <script setup>
-import { useAsyncData } from 'nuxt/app'
-
 useHead({
   title: 'Our Portfolio of Work',
   meta: [
@@ -18,23 +16,8 @@ useHead({
   ]
 })
 
-// Fetch portfolio content using queryContent composable
-const { data: portfolioData } = await useAsyncData('portfolio-all', async () => {
-  try {
-    console.log('Starting content query...');
-    
-    // Get portfolio content using queryContent (Nuxt 3 syntax)
-    const portfolioContent = await queryContent('portfolio').find();
-    console.log('Portfolio content length:', portfolioContent?.length);
-    console.log('Portfolio content:', portfolioContent);
-    
-    return portfolioContent;
-  } catch (error) {
-    console.error('Content query error:', error);
-    return [];
-  }
-});
-
-console.log('Final portfolio data:', portfolioData.value);
+const { data: portfolioData } = await useAsyncData('portfolio-all', () =>
+  queryCollection('portfolio').all()
+)
 </script>
 
