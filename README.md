@@ -1,3 +1,9 @@
+# PCL-Labs (archived)
+
+paulchrisluke.com moved to [Blawby](https://blawby.com) on 2026-11-30 and is edited there now: pages, articles, navigation and settings live in the PCL-Labs site's Blawby dashboard. This repository is the old Nuxt 3 site, kept read-only for reference. The migration is recorded in #55.
+
+---
+
 # Nuxt 3 Minimal Starter
 
 Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
